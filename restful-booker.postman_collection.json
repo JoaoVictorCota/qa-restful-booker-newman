@@ -1,0 +1,597 @@
+{
+  "info": {
+    "name": "QA - Restful-Booker - Testes Automatizados",
+    "description": "Testes automatizados da API Restful-Booker (Postman + Newman). Atividade das Aulas 4 e 5 - Garantia da Qualidade de Software (QA) e Ética Profissional. Todos os dados são fictícios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "CT01 - Positivo - Criar reserva com dados válidos",
+      "description": "Cenário positivo: cria uma reserva usando a massa de dados fictícia e confirma que ela foi gravada.",
+      "item": [
+        {
+          "name": "CT01.0 - Listar reservas (GET /booking)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Resposta é uma lista de reservas\", () => pm.expect(Array.isArray(res)).to.be.true);",
+                  "pm.test(\"Cada item da lista possui bookingid numérico\", () => {",
+                  "  res.forEach(item => pm.expect(item.bookingid).to.be.a(\"number\"));",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT01.1 - Criar reserva (POST /booking)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"{{lastname}}\",\n  \"totalprice\": {{totalprice}},\n  \"depositpaid\": {{depositpaid}},\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"{{additionalneeds}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const dado = pm.iterationData.toObject();",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tempo de resposta menor que 5000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(5000));",
+                  "pm.test(\"Resposta contém bookingid numérico\", () => {",
+                  "  pm.expect(res).to.have.property(\"bookingid\");",
+                  "  pm.expect(res.bookingid).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"Reserva retornada é igual à massa de dados enviada\", () => {",
+                  "  pm.expect(res.booking.firstname).to.eql(dado.firstname);",
+                  "  pm.expect(res.booking.lastname).to.eql(dado.lastname);",
+                  "  pm.expect(res.booking.totalprice).to.eql(Number(dado.totalprice));",
+                  "  pm.expect(res.booking.depositpaid).to.eql(String(dado.depositpaid) === \"true\");",
+                  "  pm.expect(res.booking.bookingdates.checkin).to.eql(dado.checkin);",
+                  "  pm.expect(res.booking.bookingdates.checkout).to.eql(dado.checkout);",
+                  "});",
+                  "",
+                  "// guarda o id para os próximos cenários",
+                  "pm.collectionVariables.set(\"bookingId\", res.bookingid);",
+                  "console.log(\"[CT01] Reserva criada para \" + dado.firstname + \" \" + dado.lastname + \" -> id \" + res.bookingid);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT01.2 - Consultar reserva criada (GET /booking/:id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reserva consultada pertence ao hóspede da massa de dados\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.firstname).to.eql(pm.iterationData.get(\"firstname\"));",
+                  "  pm.expect(res.lastname).to.eql(pm.iterationData.get(\"lastname\"));",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CT02 - Negativo - Requisições inválidas devem ser recusadas",
+      "description": "Cenário negativo: login com credenciais erradas, consulta de reserva inexistente e alteração sem token.",
+      "item": [
+        {
+          "name": "CT02.1 - Autenticar com senha inválida (POST /auth)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{senhaInvalida}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const res = pm.response.json();",
+                  "pm.test(\"API não devolve token\", () => pm.expect(res).to.not.have.property(\"token\"));",
+                  "pm.test(\"Mensagem de erro é 'Bad credentials'\", () => pm.expect(res.reason).to.eql(\"Bad credentials\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT02.2 - Consultar reserva inexistente (GET /booking/:id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{idInexistente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{idInexistente}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Status code é 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Corpo da resposta indica 'Not Found'\", () => pm.expect(pm.response.text()).to.include(\"Not Found\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT02.3 - Alterar reserva sem token (PUT /booking/:id)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"{{lastname}}\",\n  \"totalprice\": {{totalprice}},\n  \"depositpaid\": {{depositpaid}},\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"{{additionalneeds}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Status code é 403 (Forbidden)\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Alteração não foi aceita\", () => pm.expect(pm.response.text()).to.include(\"Forbidden\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CT03 - Validação de dados - Estrutura e regras da reserva",
+      "description": "Cenário de validação de dados: confere tipos, formato de datas, regras de negócio e o schema JSON da reserva.",
+      "item": [
+        {
+          "name": "CT03.1 - Validar dados da reserva (GET /booking/:id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const res = pm.response.json();",
+                  "const formatoData = /^\\d{4}-\\d{2}-\\d{2}$/;",
+                  "",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type é JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "",
+                  "pm.test(\"Campos obrigatórios estão presentes\", () => {",
+                  "  [\"firstname\", \"lastname\", \"totalprice\", \"depositpaid\", \"bookingdates\"].forEach(campo =>",
+                  "    pm.expect(res, \"campo \" + campo).to.have.property(campo));",
+                  "  pm.expect(res.bookingdates).to.have.all.keys(\"checkin\", \"checkout\");",
+                  "});",
+                  "",
+                  "pm.test(\"Tipos de dados estão corretos\", () => {",
+                  "  pm.expect(res.firstname).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(res.lastname).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(res.totalprice).to.be.a(\"number\");",
+                  "  pm.expect(res.depositpaid).to.be.a(\"boolean\");",
+                  "});",
+                  "",
+                  "pm.test(\"Datas estão no formato AAAA-MM-DD\", () => {",
+                  "  pm.expect(res.bookingdates.checkin).to.match(formatoData);",
+                  "  pm.expect(res.bookingdates.checkout).to.match(formatoData);",
+                  "});",
+                  "",
+                  "pm.test(\"Check-out não é anterior ao check-in\", () => {",
+                  "  pm.expect(new Date(res.bookingdates.checkout) >= new Date(res.bookingdates.checkin)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Valor total é maior que zero\", () => pm.expect(res.totalprice).to.be.above(0));",
+                  "",
+                  "const schema = {",
+                  "  type: \"object\",",
+                  "  required: [\"firstname\", \"lastname\", \"totalprice\", \"depositpaid\", \"bookingdates\"],",
+                  "  properties: {",
+                  "    firstname: { type: \"string\" },",
+                  "    lastname: { type: \"string\" },",
+                  "    totalprice: { type: \"number\" },",
+                  "    depositpaid: { type: \"boolean\" },",
+                  "    bookingdates: {",
+                  "      type: \"object\",",
+                  "      required: [\"checkin\", \"checkout\"],",
+                  "      properties: { checkin: { type: \"string\" }, checkout: { type: \"string\" } }",
+                  "    },",
+                  "    additionalneeds: { type: \"string\" }",
+                  "  }",
+                  "};",
+                  "pm.test(\"Resposta segue o schema JSON da reserva\", () => pm.response.to.have.jsonSchema(schema));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CT04 - Opcional - Fluxo autenticado (atualizar e excluir)",
+      "description": "Cenário opcional: gera token, atualiza a reserva, exclui e confirma que ela não existe mais.",
+      "item": [
+        {
+          "name": "CT04.1 - Gerar token (POST /auth)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token foi gerado\", () => pm.expect(res.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"token\", res.token);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04.2 - Atualizar valor e necessidades (PATCH /booking/:id)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalprice\": {{novoValor}},\n  \"additionalneeds\": \"Atualizado pelo teste automatizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "// novo valor = valor original + 50",
+                  "pm.collectionVariables.set(\"novoValor\", Number(pm.iterationData.get(\"totalprice\")) + 50);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code é 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Valor total foi atualizado\", () =>",
+                  "  pm.expect(res.totalprice).to.eql(Number(pm.collectionVariables.get(\"novoValor\"))));",
+                  "pm.test(\"Necessidades adicionais foram atualizadas\", () =>",
+                  "  pm.expect(res.additionalneeds).to.eql(\"Atualizado pelo teste automatizado\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04.3 - Excluir reserva (DELETE /booking/:id)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Status code é 201 (comportamento documentado da Restful-Booker)\", () => pm.response.to.have.status(201));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04.4 - Confirmar exclusão (GET /booking/:id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Reserva excluída retorna 404\", () => pm.response.to.have.status(404));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "novoValor",
+      "value": ""
+    }
+  ]
+}

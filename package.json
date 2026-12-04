@@ -4,8 +4,8 @@
   "description": "Testes automatizados da API Restful-Booker com Postman + Newman (Atividade QA - Aulas 4 e 5)",
   "private": true,
   "scripts": {
-    "test": "node scripts/executar-testes.js",
-    "test:cli": "newman run collection/restful-booker.postman_collection.json -e ambiente/restful-booker.postman_environment.json -d dados/massa-reservas.json"
+    "test": "node executar-testes.js",
+    "test:cli": "newman run restful-booker.postman_collection.json -e restful-booker.postman_environment.json -d massa-reservas.json"
   },
   "devDependencies": {
     "newman": "^6.2.1",

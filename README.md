@@ -22,30 +22,25 @@ O projeto automatiza testes de API na **[Restful-Booker](https://restful-booker.
 
 Os testes são escritos em JavaScript nas abas *Tests* do Postman, usando a API `pm.test` / `pm.expect` (Chai).
 
-## Estrutura de pastas
+## Estrutura do repositório
 
 ```
 qa-restful-booker-newman/
-├── collection/
-│   └── restful-booker.postman_collection.json   # requisições + scripts de teste
-├── ambiente/
-│   └── restful-booker.postman_environment.json  # URL base e variáveis
-├── dados/
-│   ├── massa-reservas.json                      # massa de dados fictícia (usada nos testes)
-│   └── massa-reservas.csv                       # a mesma massa em CSV
-├── scripts/
-│   └── executar-testes.js                       # roda o Newman e salva as evidências
-├── evidencias/                                  # logs, relatório HTML e capturas de tela
-├── docs/
-│   └── plano-de-testes.md                       # descrição dos cenários de teste
-├── .github/workflows/testes-api.yml             # execução automática no GitHub Actions
+├── restful-booker.postman_collection.json    # requisições + scripts de teste
+├── restful-booker.postman_environment.json   # URL base e variáveis
+├── massa-reservas.json                       # massa de dados fictícia (usada nos testes)
+├── massa-reservas.csv                        # a mesma massa em CSV
+├── executar-testes.js                        # roda o Newman e salva as evidências
+├── plano-de-testes.md                        # descrição dos cenários de teste
+├── evidencias/                               # logs, relatório HTML e capturas de tela
+├── .github/workflows/testes-api.yml          # execução automática no GitHub Actions
 ├── package.json
 └── README.md
 ```
 
 ## Massa de dados fictícia
 
-O arquivo `dados/massa-reservas.json` traz **3 reservas inventadas** (Ana Ficticia, Bruno Exemplo e Carla Teste). O Newman roda a collection **uma vez para cada registro** (teste orientado a dados).
+O arquivo `massa-reservas.json` traz **3 reservas inventadas** (Ana Ficticia, Bruno Exemplo e Carla Teste). O Newman roda a collection **uma vez para cada registro** (teste orientado a dados).
 
 | firstname | lastname | totalprice | depositpaid | checkin | checkout | additionalneeds |
 |---|---|---|---|---|---|---|
@@ -75,7 +70,7 @@ O arquivo `dados/massa-reservas.json` traz **3 reservas inventadas** (Ana Fictic
 
 Além dos fluxos previstos, foram incluídos o cenário de **validação de dados** (CT03), que a atividade das Aulas 4 e 5 exige, e o fluxo autenticado opcional (CT04).
 
-Detalhes de cada cenário estão em [`docs/plano-de-testes.md`](docs/plano-de-testes.md).
+Detalhes de cada cenário estão em [`plano-de-testes.md`](plano-de-testes.md).
 
 ## Como executar
 
@@ -96,7 +91,7 @@ Ao final, a pasta `evidencias/` terá:
 - `resultado-junit.xml`: resultado no formato JUnit
 - `resumo.json`: totais de requisições, asserções e falhas
 
-Também é possível importar a collection e o ambiente no **Postman** (*Import*) e rodar pelo *Collection Runner*, selecionando o arquivo `dados/massa-reservas.json` ou `.csv`.
+Também é possível importar a collection e o ambiente no **Postman** (*Import*) e rodar pelo *Collection Runner*, selecionando o arquivo `massa-reservas.json` ou `.csv`.
 
 ### Execução no GitHub Actions
 
