@@ -1,0 +1,29 @@
+[
+  {
+    "firstname": "Ana",
+    "lastname": "Ficticia",
+    "totalprice": 150,
+    "depositpaid": true,
+    "checkin": "2027-01-10",
+    "checkout": "2027-01-12",
+    "additionalneeds": "Cafe da manha"
+  },
+  {
+    "firstname": "Bruno",
+    "lastname": "Exemplo",
+    "totalprice": 320,
+    "depositpaid": false,
+    "checkin": "2027-02-01",
+    "checkout": "2027-02-05",
+    "additionalneeds": "Cama extra"
+  },
+  {
+    "firstname": "Carla",
+    "lastname": "Teste",
+    "totalprice": 89,
+    "depositpaid": true,
+    "checkin": "2027-03-15",
+    "checkout": "2027-03-16",
+    "additionalneeds": "Nenhuma"
+  }
+]
